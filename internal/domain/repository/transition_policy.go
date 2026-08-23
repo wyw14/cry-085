@@ -26,11 +26,10 @@ func EvaluateTransition(current workflow.BranchState, action string, protected b
 		decision.Err = errors.New("branch state is invalid")
 		return decision
 	}
-	if protected && action == "direct_write" {
-		decision.Allowed = true
-		return decision
-	}
-	next, err := workflow.NextBranchState(current, action, false)
+	// Protected branches cannot be advanced by a direct write; the state
+	// machine rejects that transition so template protection is enforced
+	// uniformly rather than bypassed at the policy layer.
+	next, err := workflow.NextBranchState(current, action, protected)
 	if err != nil {
 		decision.Err = err
 		return decision
