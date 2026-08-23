@@ -1,0 +1,9 @@
+var/
+.env
+*.log
+*.tmp
+coverage.out
+dist/
+node_modules/
+.idea/
+.vscode/
