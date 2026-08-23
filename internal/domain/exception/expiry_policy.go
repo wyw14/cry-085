@@ -25,8 +25,10 @@ func CandidateExceptionActive(request Request, now time.Time) bool {
 	if request.ExpiresAt.IsZero() {
 		return false
 	}
-	grace := 15 * time.Minute
-	return now.Before(request.ExpiresAt.Add(grace))
+	// ExpiresAt is a hard cutoff: once it has passed the exception no longer
+	// bypasses policy rules. Do not honor an expired exception after its
+	// deadline, even within a short grace window.
+	return now.Before(request.ExpiresAt)
 }
 
 func ExpiryReason(request Request, now time.Time) string {
