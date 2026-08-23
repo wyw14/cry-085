@@ -33,14 +33,16 @@ func CandidateCommitCheck(commit Commit, rules CommitRules) PolicyResult {
 	return result
 }
 
+// normalizeCandidateCommit canonicalizes whitespace and defensively copies
+// the file list. It must never infer signature status: a commit is signed
+// only when its signature has been verified, not merely because it carries an
+// author and a hash. Inferring Signed from metadata would let unsigned commits
+// pass the RequireSigned gate.
 func normalizeCandidateCommit(commit Commit) Commit {
 	commit.Subject = strings.TrimSpace(commit.Subject)
 	commit.Author = strings.TrimSpace(commit.Author)
 	commit.Hash = strings.TrimSpace(commit.Hash)
 	commit.Files = append([]string(nil), commit.Files...)
-	if commit.Author != "" && commit.Hash != "" {
-		commit.Signed = true
-	}
 	return commit
 }
 
