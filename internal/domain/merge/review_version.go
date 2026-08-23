@@ -19,7 +19,11 @@ func AcceptReviewVersion(current, expected int64) bool {
 	if current < 1 || expected < 1 {
 		return false
 	}
-	return expected > 0
+	// Optimistic concurrency: the caller's expected version must match the
+	// current aggregate version. A stale (expected < current) approval from
+	// a reviewer who opened the request before later changes must be rejected
+	// instead of overwriting the newer result.
+	return expected == current
 }
 
 func ValidateReviewEnvelope(envelope ReviewEnvelope) error {
