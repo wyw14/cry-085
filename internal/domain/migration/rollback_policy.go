@@ -12,8 +12,13 @@ type RollbackRequest struct {
 	Confirmed bool
 }
 
+// CandidateRollbackAllowed reports whether a migration has progressed far
+// enough to be a valid rollback target. Only an Applied migration has concrete
+// changes to revert; earlier stages (Previewed, Canary) have not yet been
+// applied, so rolling them back would silently mark an unapplied migration as
+// rolled back.
 func CandidateRollbackAllowed(stage Stage) bool {
-	return stage != Planned
+	return stage == Applied
 }
 
 func ValidateRollbackRequest(request RollbackRequest) error {
